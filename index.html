@@ -26,7 +26,7 @@ canvas.play{cursor:crosshair}
 <div id="hud" class="p">Oksijen<div class="bar"><i id="o"></i></div>Enerji<div class="bar"><i id="en"></i></div>Sağlık<div class="bar"><i id="h"></i></div></div>
 <div id="task" class="p"></div><div id="sub" class="p"></div><div id="tip" class="p"></div><div id="dot" class="p"></div>
 <div id="st" class="p"></div><div id="card" class="p"></div><div id="dmg" class="p"></div><div id="fade" class="p"></div><div id="cine"></div><div id="menu"><h1>HOME</h1><h2>Son Sinyal</h2><div id="btns"></div><div id="set" hidden>
-<div>Müzik <input type="range" id="vm" min="0" max="2" step="0.05" value="1"></div>
+<div>Müzik <input type="range" id="vm" min="0" max="2" step="0.05" value="1"><div style="margin:8px 0">Bölüm geçme kodu: <input type="text" id="kod" placeholder="Ay geç" autocomplete="off" style="width:9em"> <button type="button" id="kodb">Uygula</button> <span id="kodm"></span></div></div>
 <div>Ses efektleri <input type="range" id="vs" min="0" max="2" step="0.05" value="1"></div>
 <div>Fare hassasiyeti <input type="range" id="sen" min="0.2" max="3" step="0.1" value="1"></div><div><button id="vt">Sesi dene</button></div><div id="vi"></div></div>
 <p>WASD hareket, fare bakış, Boşluk zıpla, C aşağı, Shift hızlan, E etkileşim, ok tuşları dönme, Q arkana dön</p>
@@ -236,7 +236,7 @@ const chapters=W.map((w,n)=>({lim:[-55,55,-1,16,-80,20],build(){const[name,col,a
  if(n==0){wreck(ship.a);ship.a.rotation.z=.08;ship.a.position.y=-2.8;const scrap=std({map:panel,color:0x9a9ea6,metalness:.8,roughness:.5,side:2});
   for(let i=0;i<18;i++){const w=R(.4,1.5),h=R(.3,1),g=new THREE.PlaneGeometry(w,h,5,4),q=g.attributes.position;for(let j=0;j<q.count;j++)q.setXYZ(j,q.getX(j)*R(.7,1.15),q.getY(j)*R(.7,1.15),Math.sin(q.getX(j)*3+i)*.12+R(-.05,.05));g.computeVertexNormals();
    const x=R(-6,11),z=R(4,10);mesh(g,scrap,x,U.gy(x,z)+.06,z).rotation.set(-Math.PI/2+R(-.3,.3),R(-.25,.25),R(0,6))}}}}));
-function load(n){hush();queue=[];ch=n;scene=new THREE.Scene();items=[];alarm=[];bursts=[];$('st').textContent='';got=0;o2=en=hp=100;sky();cam.position.set(0,0,6);cam.rotation.set(0,0,0);chapters[n].build();items.forEach(i=>{if(i.a.position.y>-2&&!/Mekiği|Gezgini/.test(i.label))i.a.position.y-=3});cam.position.y=-3;makeBody();fx();scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial&&o.material.fog!==false){o.castShadow=o.geometry.type!='PlaneGeometry';o.receiveShadow=true}});if(n&&state=='play'){warpT=2.5;showCard()}}
+function load(n){hush();queue=[];ch=n;scene=new THREE.Scene();items=[];alarm=[];bursts=[];$('st').textContent='';got=0;o2=en=hp=100;sky();cam.position.set(0,0,6);cam.rotation.set(0,0,0);chapters[n].build();items.forEach(i=>{if(i.a.position.y>-2&&!/Mekiği|Gezgini/.test(i.label))i.a.position.y-=3});items.forEach(i=>{const g=scene.userData.gy,q=i.a.position;if(g&&!/Mekiği|Gezgini/.test(i.label))q.y=Math.max(q.y,g(q.x,q.z)+1.1)});cam.position.y=-3;makeBody();fx();scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial&&o.material.fog!==false){o.castShadow=o.geometry.type!='PlaneGeometry';o.receiveShadow=true}});if(n&&state=='play'){warpT=2.5;showCard()}}
 function showCard(){for(const[i,t]of[['card',card],['fade','']]){const e=$(i);e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}card=''}
 function menu(title,sub,btns){state='menu';document.exitPointerLock();$('menu').style.display='flex';document.querySelector('h1').textContent=title;document.querySelector('h2').textContent=sub;$('btns').innerHTML='';$('set').hidden=true;btns=btns.concat([['Ayarlar',()=>{$('set').hidden=!$('set').hidden}]]);btns.forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;$('btns').append(b)})}
 function play(){audio();state='play';$('menu').style.display='none';const r=ren.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}
@@ -320,4 +320,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 if(THREE.UnrealBloomPass){comp=new THREE.EffectComposer(ren,ren.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(innerWidth,innerHeight):undefined);comp.setPixelRatio(Math.min(devicePixelRatio,1.2));const rp=new THREE.RenderPass(scene,cam);bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.65,.45,.82);comp.addPass(rp);comp.addPass(bloom);const draw=comp.render.bind(comp);comp.render=()=>{rp.scene=scene;draw()};addEventListener('resize',()=>comp.setSize(innerWidth,innerHeight))}
 load(0);menu('HOME','Son Sinyal',[['Yeni oyun',intro]]);requestAnimationFrame(loop);
 
+
+{const el=id=>document.getElementById(id),norm=t=>t.toLocaleLowerCase('tr').replace(/[çğıöşü]/g,c=>'cgiosu'['çğıöşü'.indexOf(c)]).replace(/[^a-z0-9]/g,'');
+const run=()=>{const v=norm(el('kod').value),i=W.findIndex(w=>w[0].replace(/[()]/g,'').split(' ').some(m=>v==norm(m)+'gec'));if(i<0||i>8){el('kodm').textContent='Kod yanlış';return}el('kodm').textContent='';el('kod').value='';el('kod').blur();load(i+1);play()};
+el('kodb').addEventListener('click',run);el('kod').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')run()})}
 </script></body></html>
